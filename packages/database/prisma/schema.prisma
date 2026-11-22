@@ -1,0 +1,313 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum InstitutionStatus {
+  PENDING_VERIFICATION
+  PILOT_ACTIVE
+  ACTIVE_PAID
+  PAYMENT_PAST_DUE
+  READ_ONLY
+  SUSPENDED
+}
+
+enum DomainVerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+enum MemberRole {
+  STUDENT
+  TEACHER
+  INSTITUTION_ADMIN
+  SAFEGUARDING_ADMIN
+  BILLING_ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum SkillIntent {
+  TEACH
+  LEARN
+}
+
+enum LedgerEntryType {
+  EARNED
+  SPENT
+  RESERVATION_HOLD
+  RESERVATION_RELEASE
+  REVERSAL
+  ADJUSTMENT
+}
+
+model Institution {
+  id           String            @id @default(uuid()) @db.Uuid
+  name         String            @db.VarChar(255)
+  slug         String            @unique @db.VarChar(100)
+  status       InstitutionStatus @default(PENDING_VERIFICATION)
+  timezone     String            @default("Asia/Kolkata") @db.VarChar(50)
+  countryCode  String            @default("IN") @map("country_code") @db.VarChar(2)
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime          @updatedAt @map("updated_at") @db.Timestamptz()
+
+  domains      InstitutionDomain[]
+  memberships  Membership[]
+  rosterRecords RosterRecord[]
+  skills       Skill[]
+  creditAccounts CreditAccount[]
+  auditLogs    AuditLog[]
+
+  @@map("institutions")
+}
+
+model InstitutionDomain {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  institutionId      String                  @map("institution_id") @db.Uuid
+  domain             String                  @db.VarChar(255)
+  verificationToken  String                  @map("verification_token") @db.VarChar(255)
+  status             DomainVerificationStatus @default(PENDING)
+  verifiedAt         DateTime?               @map("verified_at") @db.Timestamptz()
+  createdAt          DateTime                @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt          DateTime                @updatedAt @map("updated_at") @db.Timestamptz()
+
+  institution        Institution             @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, domain])
+  @@map("institution_domains")
+}
+
+model User {
+  id              String        @id @default(uuid()) @db.Uuid
+  emailNormalized String        @unique @map("email_normalized") @db.VarChar(255)
+  displayName     String        @map("display_name") @db.VarChar(255)
+  course          String?       @db.VarChar(100)
+  bio             String?       @db.VarChar(500)
+  profileImage    String?       @map("profile_image") @db.Text
+  teachSkills     String[]      @default([]) @map("teach_skills")
+  learnSkills     String[]      @default([]) @map("learn_skills")
+  passwordHash    String?       @map("password_hash") @db.VarChar(255)
+  dateOfBirth     DateTime?     @map("date_of_birth") @db.Date
+  ageBand         String        @default("UNKNOWN") @map("age_band") @db.VarChar(20) // MINOR, ADULT, UNKNOWN
+  accountStatus   AccountStatus @default(ACTIVE) @map("account_status")
+  lastActiveAt    DateTime?     @map("last_active_at") @db.Timestamptz()
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  memberships     Membership[]
+  skills          UserSkill[]
+  creditAccounts  CreditAccount[]
+  rosterRecords   RosterRecord[]
+  sentRequests    ExchangeRequest[] @relation("SentRequests")
+  receivedRequests ExchangeRequest[] @relation("ReceivedRequests")
+  organizedMeetings Meeting[] @relation("OrganizedMeetings")
+  attendedMeetings Meeting[] @relation("AttendedMeetings")
+
+  @@map("users")
+}
+
+model Membership {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @map("institution_id") @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  role          MemberRole    @default(STUDENT)
+  status        AccountStatus @default(ACTIVE)
+  joinedAt      DateTime      @default(now()) @map("joined_at") @db.Timestamptz()
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  institution   Institution   @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, userId])
+  @@index([institutionId, role, status])
+  @@map("memberships")
+}
+
+model RosterRecord {
+  id               String      @id @default(uuid()) @db.Uuid
+  institutionId    String      @map("institution_id") @db.Uuid
+  userId           String?     @map("user_id") @db.Uuid
+  externalRosterId String      @map("external_roster_id") @db.VarChar(100)
+  emailNormalized  String      @map("email_normalized") @db.VarChar(255)
+  fullName         String      @map("full_name") @db.VarChar(255)
+  memberType       String      @default("STUDENT") @map("member_type") @db.VarChar(50)
+  enrolmentStatus  String      @default("ENROLLED") @map("enrolment_status") @db.VarChar(50)
+  courseId         String?     @map("course_id") @db.VarChar(100)
+  departmentId     String?     @map("department_id") @db.VarChar(100)
+  lastSyncedAt     DateTime    @default(now()) @map("last_synced_at") @db.Timestamptz()
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz()
+
+  institution      Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  user             User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([institutionId, externalRosterId])
+  @@index([institutionId, enrolmentStatus])
+  @@map("roster_records")
+}
+
+model Skill {
+  id            String      @id @default(uuid()) @db.Uuid
+  institutionId String      @map("institution_id") @db.Uuid
+  canonicalKey  String      @map("canonical_key") @db.VarChar(100)
+  name          String      @db.VarChar(255)
+  description   String?     @db.Text
+  status        String      @default("ACTIVE") @db.VarChar(20)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz()
+
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  userSkills    UserSkill[]
+
+  @@unique([institutionId, canonicalKey])
+  @@map("skills")
+}
+
+model UserSkill {
+  id            String      @id @default(uuid()) @db.Uuid
+  institutionId String      @map("institution_id") @db.Uuid
+  userId        String      @map("user_id") @db.Uuid
+  skillId       String      @map("skill_id") @db.Uuid
+  intent        SkillIntent
+  level         Int         @default(1) // 1 = Beginner, 5 = Expert
+  courseId      String?     @map("course_id") @db.VarChar(100)
+  departmentId  String?     @map("department_id") @db.VarChar(100)
+  visibility    String      @default("PUBLIC") @db.VarChar(20)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill         Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, userId, skillId, intent])
+  @@index([institutionId, intent, skillId, level])
+  @@map("user_skills")
+}
+
+model ExchangeRequest {
+  id            String    @id @default(uuid()) @db.Uuid
+  institutionId String?   @map("institution_id") @db.Uuid
+  senderId      String    @map("sender_id") @db.Uuid
+  recipientId   String    @map("recipient_id") @db.Uuid
+  message       String    @default("") @db.VarChar(500)
+  status        String    @default("pending") @db.VarChar(50) // pending, accepted, declined, cancelled
+  sharedNotes   String    @default("") @map("shared_notes") @db.Text
+  savedRoadmap  Json?     @map("saved_roadmap")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  sender        User      @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient     User      @relation("ReceivedRequests", fields: [recipientId], references: [id], onDelete: Cascade)
+  meetings      Meeting[]
+
+  @@index([senderId, recipientId, status])
+  @@map("exchange_requests")
+}
+
+model Meeting {
+  id                String          @id @default(uuid()) @db.Uuid
+  institutionId     String?         @map("institution_id") @db.Uuid
+  requestId         String          @map("request_id") @db.Uuid
+  organizerId       String          @map("organizer_id") @db.Uuid
+  attendeeId        String          @map("attendee_id") @db.Uuid
+  topic             String          @default("Skill Exchange Session") @db.VarChar(255)
+  spot              String          @default("Campus Library") @db.VarChar(255)
+  isVirtual         Boolean         @default(false) @map("is_virtual")
+  meetingLink       String?         @map("meeting_link") @db.VarChar(500)
+  googleCalendarUrl String?         @map("google_calendar_url") @db.Text
+  startTime         DateTime        @map("starts_at") @db.Timestamptz()
+  durationMinutes   Int             @default(45) @map("duration_minutes")
+  status            String          @default("scheduled") @db.VarChar(50) // scheduled, in_progress, awaiting_confirmation, completed, cancelled
+  emailSent         Boolean         @default(false) @map("email_sent")
+  emailPreviewUrl   String?         @map("email_preview_url") @db.Text
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz()
+
+  request           ExchangeRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  organizer         User            @relation("OrganizedMeetings", fields: [organizerId], references: [id], onDelete: Cascade)
+  attendee          User            @relation("AttendedMeetings", fields: [attendeeId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, status])
+  @@map("meetings")
+}
+
+model OtpRecord {
+  id          String    @id @default(uuid()) @db.Uuid
+  email       String    @db.VarChar(255)
+  otp         String    @db.VarChar(10)
+  type        String    @default("email-verification") @db.VarChar(50)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz()
+  consumedAt  DateTime? @map("consumed_at") @db.Timestamptz()
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([email, otp])
+  @@map("otp_records")
+}
+
+model CreditAccount {
+  id              String               @id @default(uuid()) @db.Uuid
+  institutionId   String               @map("institution_id") @db.Uuid
+  userId          String               @map("user_id") @db.Uuid
+  cachedBalance   Int                  @default(0) @map("cached_balance")
+  reservedBalance Int                  @default(0) @map("reserved_balance")
+  version         Int                  @default(1)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz()
+
+  institution     Institution          @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries         CreditLedgerEntry[]
+
+  @@unique([institutionId, userId])
+  @@map("credit_accounts")
+}
+
+model CreditLedgerEntry {
+  id                 String          @id @default(uuid()) @db.Uuid
+  institutionId      String          @map("institution_id") @db.Uuid
+  creditAccountId    String          @map("credit_account_id") @db.Uuid
+  userId             String          @map("user_id") @db.Uuid
+  sessionId          String?         @map("session_id") @db.Uuid
+  entryType          LedgerEntryType @map("entry_type")
+  amount             Int             // Positive for credit/earn, negative for debit/spend
+  idempotencyKey     String          @unique @map("idempotency_key") @db.VarChar(255)
+  reversalOfEntryId  String?         @map("reversal_of_entry_id") @db.Uuid
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz()
+
+  creditAccount      CreditAccount   @relation(fields: [creditAccountId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId, userId, createdAt])
+  @@map("credit_ledger_entries")
+}
+
+model AuditLog {
+  id              String      @id @default(uuid()) @db.Uuid
+  institutionId   String?     @map("institution_id") @db.Uuid
+  actorType       String      @map("actor_type") @db.VarChar(50)
+  actorId         String      @map("actor_id") @db.VarChar(100)
+  action          String      @db.VarChar(100)
+  targetType      String      @map("target_type") @db.VarChar(50)
+  targetId        String?     @map("target_id") @db.VarChar(100)
+  reason          String?     @db.Text
+  ipHash          String?     @map("ip_hash") @db.VarChar(64)
+  metadata        Json?
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz()
+
+  institution     Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+
+  @@index([institutionId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}

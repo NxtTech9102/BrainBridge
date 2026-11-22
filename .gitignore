@@ -1,17 +1,21 @@
-# Environment variables (DO NOT COMMIT REAL SECRETS)
+# Environment variables
 .env
 .env.*
-server/.env
-client/.env
+.env.local
+apps/*/.env*
+packages/*/.env*
 
 # Dependencies
 node_modules/
-server/node_modules/
-client/node_modules/
+apps/*/node_modules/
+packages/*/node_modules/
+legacy-server/node_modules/
 
 # Production build artifacts
 dist/
-client/dist/
+build/
+.turbo/
+*.tsbuildinfo
 
 # Logs
 *.log
@@ -19,5 +23,6 @@ npm-debug.log*
 
 # OS & Editor
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/

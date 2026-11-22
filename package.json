@@ -1,5 +1,22 @@
 {
-  "dependencies": {
-    "better-auth": "^1.7.12"
-  }
+  "name": "skillswap-campus",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "db:generate": "npm --workspace=@skillswap/database run generate",
+    "db:migrate": "npm --workspace=@skillswap/database run migrate"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4"
+  },
+  "packageManager": "npm@11.19.0"
 }
