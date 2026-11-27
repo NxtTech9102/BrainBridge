@@ -43,6 +43,54 @@ export class AuthController {
     return result;
   }
 
+  @Post('claim-account/lookup')
+  @ApiOperation({ summary: 'Lookup College Student ID on official roster' })
+  async claimLookup(@Body() body: { institutionSlug: string; studentId: string; email: string }) {
+    return this.authService.claimAccountLookup(body);
+  }
+
+  @Post('claim-account/send-otp')
+  @ApiOperation({ summary: 'Send Dual-Binding verification OTP to registered college email' })
+  async claimSendOtp(@Body() body: { institutionSlug: string; studentId: string; email: string }) {
+    return this.authService.claimAccountSendOtp(body);
+  }
+
+  @Post('claim-account/verify')
+  @ApiOperation({ summary: 'Verify OTP and activate college student account' })
+  async claimVerify(
+    @Body() body: { institutionSlug: string; studentId: string; email: string; otp: string },
+    @Res({ passthrough: true }) res: Response
+  ) {
+    const result = await this.authService.claimAccountVerify(body);
+
+    res.cookie('session_token', result.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    return result;
+  }
+
+  @Get('institution-badge')
+  @ApiOperation({ summary: 'Get student verified college badge and roll number' })
+  async getInstitutionBadge(@Req() req: Request) {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith('Bearer ')
+      ? authHeader.substring(7).trim()
+      : req.cookies?.session_token;
+
+    if (!token) {
+      throw new UnauthorizedException('Authentication required');
+    }
+    const userId = this.authService.verifySessionToken(token);
+    if (!userId) {
+      throw new UnauthorizedException('Invalid or expired session');
+    }
+    return this.authService.getInstitutionBadge(userId);
+  }
+
   @Post('sign-in/email')
   @ApiOperation({ summary: 'Sign in with email and OTP trigger' })
   async signIn(@Body() body: { email: string }) {
@@ -85,6 +133,9 @@ export class AuthController {
           id: user.id,
           email: user.emailNormalized,
           name: user.displayName,
+          course: user.course,
+          studentId: user.studentId,
+          isVerifiedCollegeStudent: Boolean(user.studentId || user.rosterRecords?.length > 0),
           role: user.memberships[0]?.role || 'student',
         },
       };

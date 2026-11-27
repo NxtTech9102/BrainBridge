@@ -20,6 +20,13 @@ export interface OtpEmailParams {
   type?: 'email-verification' | 'sign-in' | 'forget-password' | 'change-email';
 }
 
+export interface AdminInviteEmailParams {
+  to: string;
+  institutionName: string;
+  inviteUrl: string;
+  expiresAt: Date;
+}
+
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
@@ -407,6 +414,95 @@ export class MailService {
     this.logger.log(`[OTP] Generated verification code for ${params.email}: ${params.otp}`);
     if (previewUrl) {
       this.logger.log(`[OTP] Preview URL: ${previewUrl}`);
+    }
+
+    return {
+      success: true,
+      messageId: info.messageId,
+      previewUrl,
+    };
+  }
+
+  async sendAdminInviteEmail(params: AdminInviteEmailParams) {
+    const transporter = await this.getTransporter();
+    const heading = 'Administrator Invitation';
+    const subject = `[SkillSwap Campus] Administrator Invitation for ${params.institutionName}`;
+
+    const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${heading}</title>
+  <style>
+    body { margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; }
+    .wrapper { max-width: 540px; margin: 30px auto; background-color: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
+    .header { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); padding: 36px 24px; text-align: center; color: #ffffff; }
+    .badge { display: inline-block; padding: 4px 12px; background: rgba(255, 255, 255, 0.2); border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 800; }
+    .content { padding: 36px 28px; }
+    .greeting { font-size: 15px; color: #475569; line-height: 1.6; margin-top: 0; margin-bottom: 24px; }
+    .cta-box { text-align: center; margin: 32px 0; }
+    .cta-btn { display: inline-block; background: #2563eb; color: #ffffff !important; padding: 14px 28px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 16px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+    .timer { font-size: 13px; color: #64748b; margin-top: 14px; }
+    .security-notice { background: #f8fafc; border-left: 4px solid #3b82f6; padding: 14px 18px; border-radius: 8px; margin-top: 24px; }
+    .security-notice p { margin: 0; font-size: 13px; color: #334155; line-height: 1.5; }
+    .footer { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 24px; text-align: center; font-size: 12px; color: #94a3b8; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <div class="badge">ADMIN ONBOARDING</div>
+      <h1>🎓 SkillSwap Campus</h1>
+    </div>
+    <div class="content">
+      <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a;">Claim Your Institution Tenant</h2>
+      <p class="greeting">
+        You have been designated as the primary administrator for <strong>${params.institutionName}</strong> on SkillSwap Campus.
+      </p>
+      <p class="greeting">
+        Click the link below to set up your administrator credentials, claim your institution tenant, and begin the onboarding setup.
+      </p>
+
+      <div class="cta-box">
+        <a href="${params.inviteUrl}" class="cta-btn" target="_blank" rel="noopener noreferrer">Accept Invitation & Activate Tenant</a>
+        <div class="timer">⏱️ This single-use invitation link expires in 48 hours.</div>
+      </div>
+
+      <div class="security-notice">
+        <p><strong>Note:</strong> If you did not request administrator access for ${params.institutionName}, please disregard this invitation or contact platform support.</p>
+      </div>
+    </div>
+    <div class="footer">
+      Sent by SkillSwap Campus Platform Operations<br>
+      © ${new Date().getFullYear()} SkillSwap Campus
+    </div>
+  </div>
+</body>
+</html>
+    `;
+
+    const systemSender = process.env.SMTP_USER || process.env.SMTP_FROM || 'noreply@skillswap.campus';
+
+    const mailOptions = {
+      from: `"SkillSwap Campus" <${systemSender}>`,
+      to: params.to,
+      subject,
+      html,
+      text: `SkillSwap Campus: ${heading}\n\nYou have been invited as the administrator for ${params.institutionName}.\n\nAccept your invitation and claim your tenant here:\n${params.inviteUrl}\n\nThis single-use link expires in 48 hours.`,
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+    let previewUrl: string | null = null;
+    if (this.isTestAccount && (nodemailer as any).getTestMessageUrl) {
+      previewUrl = (nodemailer as any).getTestMessageUrl(info);
+    }
+
+    this.logger.log(`[AdminInvite] Sent invitation email to ${params.to} for institution ${params.institutionName}`);
+    if (previewUrl) {
+      this.logger.log(`[AdminInvite] Preview URL: ${previewUrl}`);
     }
 
     return {

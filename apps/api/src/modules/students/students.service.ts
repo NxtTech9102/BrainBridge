@@ -32,16 +32,23 @@ export class StudentsService {
   }
 
   private mapUserToStudentDto(user: any) {
+    const roster = user.rosterRecords?.[0];
+    const isVerified = Boolean(user.studentId || roster);
+
     return {
       _id: user.id,
       id: user.id,
       name: user.displayName,
       email: user.emailNormalized,
-      course: user.course || '',
+      course: roster?.courseId || user.course || '',
       bio: user.bio || '',
       profileImage: user.profileImage || '',
       teachSkills: user.teachSkills || [],
       learnSkills: user.learnSkills || [],
+      isVerifiedCollegeStudent: isVerified,
+      collegeStudentId: user.studentId || roster?.externalRosterId || null,
+      enrolledDepartment: roster?.departmentId || 'General',
+      enrolledCourse: roster?.courseId || user.course || '',
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
@@ -52,6 +59,9 @@ export class StudentsService {
       where: {
         accountStatus: 'ACTIVE',
         course: { not: null },
+      },
+      include: {
+        rosterRecords: true,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -66,6 +76,9 @@ export class StudentsService {
   async getStudentById(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
+      include: {
+        rosterRecords: true,
+      },
     });
 
     if (!user) {
@@ -81,6 +94,9 @@ export class StudentsService {
   async getMyProfile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
+      include: {
+        rosterRecords: true,
+      },
     });
 
     if (!user || !user.course) {

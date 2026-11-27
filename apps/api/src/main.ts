@@ -51,6 +51,8 @@ async function bootstrap() {
       .setDescription('SkillSwap Campus REST API specification (NestJS & Neon PostgreSQL)')
       .setVersion('1.0')
       .addTag('Auth', 'Authentication & OTP verification')
+      .addTag('Institutions', 'Institution onboarding & domain verification')
+      .addTag('Admin Onboarding & Setup', 'Admin invitations & tenant activation')
       .addTag('Students', 'Student profiles & skills')
       .addTag('Requests', 'Peer skill exchange requests')
       .addTag('Meetings', 'Session scheduling & calendar invites')

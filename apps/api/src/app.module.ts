@@ -7,6 +7,7 @@ import { StudentsModule } from './modules/students/students.module';
 import { RequestsModule } from './modules/requests/requests.module';
 import { MeetingsModule } from './modules/meetings/meetings.module';
 import { HealthModule } from './modules/health/health.module';
+import { InstitutionsModule } from './modules/institutions/institutions.module';
 import { TenantGuard } from './common/guards/tenant.guard';
 
 @Module({
@@ -18,6 +19,7 @@ import { TenantGuard } from './common/guards/tenant.guard';
     RequestsModule,
     MeetingsModule,
     HealthModule,
+    InstitutionsModule,
   ],
   providers: [
     {

@@ -65,12 +65,19 @@ export default function StudentCard({
           </div>
 
           <div className="min-w-0">
-            <h3 className="truncate font-semibold text-gray-900 dark:text-white">
-              {name}
-            </h3>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h3 className="truncate font-semibold text-gray-900 dark:text-white">
+                {name}
+              </h3>
+              {student.isVerifiedCollegeStudent && (
+                <span className="inline-flex shrink-0 items-center rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950 dark:text-emerald-300">
+                  ✓ ID: {student.collegeStudentId || 'Verified'}
+                </span>
+              )}
+            </div>
             <p className="mt-1 flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
               <GraduationCap size={15} />
-              <span className="truncate">{student.course || 'Course not listed'}</span>
+              <span className="truncate">{student.enrolledCourse || student.course || 'Course not listed'}</span>
             </p>
           </div>
         </div>

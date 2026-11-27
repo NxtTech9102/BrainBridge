@@ -9,11 +9,13 @@ import {
   AlertCircle,
   Loader2,
   KeyRound,
+  ShieldCheck,
 } from 'lucide-react';
 import { signIn, authClient, setStoredAuthToken } from '../lib/authClient';
 import { useAuth } from '../context/AuthContext';
 import SocialAuthButtons from '../components/SocialAuthButtons';
 import OtpVerificationCard from '../components/OtpVerificationCard';
+import CollegeClaimForm from '../components/CollegeClaimForm';
 
 export default function SignIn() {
   const navigate = useNavigate();
@@ -247,8 +249,24 @@ export default function SignIn() {
                 <SocialAuthButtons callbackUrl={from} onError={setError} />
               </div>
 
-              {/* Mode Toggle (Password vs Email OTP) */}
+              {/* Mode Toggle (College ID vs Password vs Email OTP) */}
               <div className="mb-5 flex rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
+                <button
+                  type="button"
+                  id="tab-signin-college"
+                  onClick={() => {
+                    setAuthMode('college-id');
+                    setError('');
+                  }}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                    authMode === 'college-id'
+                      ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
+                      : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                  }`}
+                >
+                  <ShieldCheck size={13} className="text-indigo-500" />
+                  College ID
+                </button>
                 <button
                   type="button"
                   id="tab-signin-password"
@@ -279,7 +297,7 @@ export default function SignIn() {
                   }`}
                 >
                   <KeyRound size={13} />
-                  Email Code (OTP)
+                  Email Code
                 </button>
               </div>
 
@@ -294,8 +312,10 @@ export default function SignIn() {
                 </div>
               )}
 
-              {/* Password Sign-In Form */}
-              {authMode === 'password' ? (
+              {/* Mode Views */}
+              {authMode === 'college-id' ? (
+                <CollegeClaimForm onCancel={() => setAuthMode('password')} />
+              ) : authMode === 'password' ? (
                 <form
                   id="sign-in-form"
                   onSubmit={handlePasswordSubmit}

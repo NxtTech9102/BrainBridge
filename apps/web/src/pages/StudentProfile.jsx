@@ -149,14 +149,28 @@ export default function StudentProfile() {
             )}
           </div>
 
-          <h1 className="mt-5 text-3xl font-bold text-gray-900 dark:text-white">
-            {student.name || 'Student'}
-          </h1>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+              {student.name || 'Student'}
+            </h1>
+            {student.isVerifiedCollegeStudent && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950 dark:text-emerald-300">
+                ✓ Verified College Member (ID: {student.collegeStudentId || 'Enrolled'})
+              </span>
+            )}
+          </div>
 
-          <p className="mt-2 flex items-center gap-2 text-gray-500 dark:text-gray-400">
-            <GraduationCap size={18} />
-            {student.course || 'Course not specified'}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+            <p className="flex items-center gap-1.5">
+              <GraduationCap size={18} />
+              {student.enrolledCourse || student.course || 'Course not specified'}
+            </p>
+            {student.enrolledDepartment && (
+              <p className="flex items-center gap-1.5 border-l border-gray-200 pl-4 dark:border-gray-700">
+                <span>Dept: {student.enrolledDepartment}</span>
+              </p>
+            )}
+          </div>
 
           <p className="mt-5 leading-7 text-gray-600 dark:text-gray-300">
             {student.bio || 'This student has not added a bio yet.'}
