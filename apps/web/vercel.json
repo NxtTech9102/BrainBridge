@@ -3,10 +3,6 @@
     {
       "source": "/api/(.*)",
       "destination": "https://skillswap-campus-indol.vercel.app/api/$1"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
     }
   ]
 }
