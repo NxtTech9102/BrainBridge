@@ -1,14 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 
+import { useAppDispatch, useAppSelector } from '../store';
 import {
-  createRequest,
-  getRequests,
-  updateRequestStatus,
-} from '../services/requestService';
+  fetchRequests,
+  respondToExchangeRequest,
+  sendExchangeRequest,
+} from '../store/requestsCacheSlice';
 import type { CreateRequestInput, ExchangeRequest } from '../types';
-import { getErrorMessage } from '../utils/errors';
+
+const EMPTY_REQUESTS: ExchangeRequest[] = [];
 
 export interface UseRequestsOptions {
   enabled?: boolean;
@@ -27,79 +29,59 @@ export interface UseRequestsResult {
 export default function useRequests({
   enabled = true,
 }: UseRequestsOptions = {}): UseRequestsResult {
-  const [requests, setRequests] = useState<ExchangeRequest[]>([]);
-  const [loading, setLoading] = useState(enabled);
-  const [error, setError] = useState('');
+  const dispatch = useAppDispatch();
+
+  const userId = useAppSelector(
+    (state) => state.authFlow.user?.id ?? state.authFlow.profile?._id ?? ''
+  );
+  const snapshot = useAppSelector((state) =>
+    userId ? state.requestsCache.byUserId[userId] : undefined
+  );
+  const storeLoading = useAppSelector((state) => state.requestsCache.loading);
+  const error = useAppSelector((state) => state.requestsCache.error);
 
   useEffect(() => {
-    if (!enabled) return undefined;
-
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const data = await getRequests();
-        if (!cancelled) {
-          setRequests(Array.isArray(data) ? data : []);
-          setError('');
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(getErrorMessage(err, 'Failed to load requests.'));
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [enabled]);
+    if (!enabled || !userId) return;
+    void dispatch(fetchRequests({ userId }));
+  }, [dispatch, enabled, userId]);
 
   const refreshRequests = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await getRequests();
-      setRequests(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(getErrorMessage(err, 'Failed to load requests.'));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    if (!userId) return;
+    await dispatch(fetchRequests({ userId, force: true }));
+  }, [dispatch, userId]);
 
-  const sendRequest = useCallback(async (requestData: CreateRequestInput) => {
-    const created = await createRequest(requestData);
-    setRequests((prev) => [created, ...prev]);
-    return created;
-  }, []);
+  const sendRequest = useCallback(
+    async (requestData: CreateRequestInput): Promise<ExchangeRequest> => {
+      const result = await dispatch(
+        sendExchangeRequest({ userId, input: requestData })
+      ).unwrap();
+      return result.request;
+    },
+    [dispatch, userId]
+  );
 
-  const acceptRequest = useCallback(async (requestId: string) => {
-    const updated = await updateRequestStatus(requestId, 'accepted');
-    setRequests((prev) =>
-      prev.map((r) =>
-        (r._id || r.id) === requestId
-          ? { ...r, ...updated, status: 'accepted' }
-          : r
-      )
-    );
-    return updated;
-  }, []);
+  const acceptRequest = useCallback(
+    async (requestId: string): Promise<ExchangeRequest> => {
+      const result = await dispatch(
+        respondToExchangeRequest({ userId, requestId, status: 'accepted' })
+      ).unwrap();
+      return result.request;
+    },
+    [dispatch, userId]
+  );
 
-  const declineRequest = useCallback(async (requestId: string) => {
-    const updated = await updateRequestStatus(requestId, 'declined');
-    setRequests((prev) =>
-      prev.map((r) =>
-        (r._id || r.id) === requestId
-          ? { ...r, ...updated, status: 'declined' }
-          : r
-      )
-    );
-    return updated;
-  }, []);
+  const declineRequest = useCallback(
+    async (requestId: string): Promise<ExchangeRequest> => {
+      const result = await dispatch(
+        respondToExchangeRequest({ userId, requestId, status: 'declined' })
+      ).unwrap();
+      return result.request;
+    },
+    [dispatch, userId]
+  );
+
+  const requests = snapshot?.requests ?? EMPTY_REQUESTS;
+  const loading = enabled && !snapshot && storeLoading;
 
   return {
     requests,

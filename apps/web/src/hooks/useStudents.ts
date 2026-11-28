@@ -1,13 +1,26 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
-import { getStudents } from '../services/studentService';
+import { useAppDispatch, useAppSelector } from '../store';
+import {
+  clearBrowseFilters,
+  setBrowseViewMode,
+  setSearch as setSearchAction,
+  setSelectedCourse as setSelectedCourseAction,
+  setSelectedSkill as setSelectedSkillAction,
+  type BrowseViewMode,
+} from '../store/preferencesSlice';
+import { fetchStudentById, fetchStudents } from '../store/studentsCacheSlice';
 import type { Student } from '../types';
-import { getErrorMessage } from '../utils/errors';
+
+export interface UseStudentsOptions {
+  loadList?: boolean;
+}
 
 export interface UseStudentsResult {
   students: Student[];
+  byId: Record<string, Student>;
   filteredStudents: Student[];
   courses: string[];
   skills: string[];
@@ -17,62 +30,91 @@ export interface UseStudentsResult {
   setSelectedCourse: (value: string) => void;
   selectedSkill: string;
   setSelectedSkill: (value: string) => void;
+  viewMode: BrowseViewMode;
+  setViewMode: (mode: BrowseViewMode) => void;
   loading: boolean;
   error: string;
   refreshStudents: () => Promise<void>;
+  loadStudentById: (studentId: string) => Promise<void>;
   clearFilters: () => void;
 }
 
-export default function useStudents(): UseStudentsResult {
-  const [students, setStudents] = useState<Student[]>([]);
-  const [search, setSearch] = useState('');
-  const [selectedCourse, setSelectedCourse] = useState('');
-  const [selectedSkill, setSelectedSkill] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+export default function useStudents({
+  loadList = true,
+}: UseStudentsOptions = {}): UseStudentsResult {
+  const dispatch = useAppDispatch();
 
-  const fetchStudents = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await getStudents();
-      setStudents(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(getErrorMessage(err, 'Failed to load students.'));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const students = useAppSelector((state) => state.studentsCache.items);
+  const byId = useAppSelector((state) => state.studentsCache.byId);
+  const storeLoading = useAppSelector((state) => state.studentsCache.loading);
+  const error = useAppSelector((state) => state.studentsCache.error);
+
+  const search = useAppSelector((state) => state.preferences.search);
+  const selectedCourse = useAppSelector(
+    (state) => state.preferences.selectedCourse
+  );
+  const selectedSkill = useAppSelector(
+    (state) => state.preferences.selectedSkill
+  );
+  const viewMode = useAppSelector(
+    (state) => state.preferences.browseViewMode
+  );
 
   useEffect(() => {
-    let cancelled = false;
+    if (!loadList) return;
+    void dispatch(fetchStudents(undefined));
+  }, [dispatch, loadList]);
 
-    async function load() {
-      try {
-        const data = await getStudents();
-        if (!cancelled) {
-          setStudents(Array.isArray(data) ? data : []);
-          setError('');
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(getErrorMessage(err, 'Failed to load students.'));
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
+  const refreshStudents = useCallback(async () => {
+    await dispatch(fetchStudents({ force: true }));
+  }, [dispatch]);
 
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const loadStudentById = useCallback(
+    async (studentId: string) => {
+      if (!studentId) return;
+      await dispatch(fetchStudentById({ studentId }));
+    },
+    [dispatch]
+  );
+
+  const setSearch = useCallback(
+    (value: string) => {
+      dispatch(setSearchAction(value));
+    },
+    [dispatch]
+  );
+
+  const setSelectedCourse = useCallback(
+    (value: string) => {
+      dispatch(setSelectedCourseAction(value));
+    },
+    [dispatch]
+  );
+
+  const setSelectedSkill = useCallback(
+    (value: string) => {
+      dispatch(setSelectedSkillAction(value));
+    },
+    [dispatch]
+  );
+
+  const setViewMode = useCallback(
+    (mode: BrowseViewMode) => {
+      dispatch(setBrowseViewMode(mode));
+    },
+    [dispatch]
+  );
+
+  const clearFilters = useCallback(() => {
+    dispatch(clearBrowseFilters());
+  }, [dispatch]);
 
   const courses = useMemo(
     () => [
       ...new Set(
-        students.map((s) => s.course).filter((course): course is string => Boolean(course))
+        students
+          .map((s) => s.course)
+          .filter((course): course is string => Boolean(course))
       ),
     ],
     [students]
@@ -116,14 +158,11 @@ export default function useStudents(): UseStudentsResult {
     });
   }, [students, search, selectedCourse, selectedSkill]);
 
-  const clearFilters = useCallback(() => {
-    setSearch('');
-    setSelectedCourse('');
-    setSelectedSkill('');
-  }, []);
+  const loading = loadList && students.length === 0 && storeLoading;
 
   return {
     students,
+    byId,
     filteredStudents,
     courses,
     skills,
@@ -133,9 +172,12 @@ export default function useStudents(): UseStudentsResult {
     setSelectedCourse,
     selectedSkill,
     setSelectedSkill,
+    viewMode,
+    setViewMode,
     loading,
     error,
-    refreshStudents: fetchStudents,
+    refreshStudents,
+    loadStudentById,
     clearFilters,
   };
 }

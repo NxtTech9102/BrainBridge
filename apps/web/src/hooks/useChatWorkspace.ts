@@ -9,6 +9,17 @@ import {
   updateWorkspace,
 } from '../services/chatService';
 import { scheduleMeeting } from '../services/meetingService';
+import { useAppDispatch, useAppSelector } from '../store';
+import {
+  appendChatMessage,
+  appendOptimisticMessage,
+  reconcileOptimisticMessage,
+  rollbackOptimisticMessage,
+  setChatMessages,
+  setRoadmapCache,
+  setSharedNotesCache,
+  setWorkspaceCache,
+} from '../store/chatCacheSlice';
 import type {
   CallInviteMetadata,
   ChatMessage,
@@ -22,6 +33,9 @@ import type {
 import { generateGoogleCalendarUrl } from '../utils/calendarExport';
 import { getErrorMessage } from '../utils/errors';
 import { generateSwapRoadmap } from '../utils/roadmapGenerator';
+
+const EMPTY_MESSAGES: ChatMessage[] = [];
+const EMPTY_ROADMAP: RoadmapSession[] = [];
 
 export interface EmailNotificationBannerState {
   message: string;
@@ -72,14 +86,14 @@ export function useChatWorkspace({
   currentStudent,
   otherParticipant,
 }: UseChatWorkspaceOptions): UseChatWorkspaceResult {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useAppDispatch();
+  const room = useAppSelector((state) =>
+    requestId ? state.chatCache.byRequestId[requestId] : undefined
+  );
+
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
-
-  const [sharedNotes, setSharedNotes] = useState('');
   const [notesSaving, setNotesSaving] = useState(false);
-  const [roadmap, setRoadmap] = useState<RoadmapSession[]>([]);
   const [scheduling, setScheduling] = useState(false);
   const [emailNotificationBanner, setEmailNotificationBanner] =
     useState<EmailNotificationBannerState | null>(null);
@@ -92,14 +106,12 @@ export function useChatWorkspace({
     if (!requestId) return;
     try {
       const msgs = await getMessages(requestId);
-      setMessages(msgs);
+      dispatch(setChatMessages({ requestId, messages: msgs }));
       setError('');
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to load messages'));
-    } finally {
-      setLoading(false);
     }
-  }, [requestId]);
+  }, [dispatch, requestId]);
 
   useEffect(() => {
     if (!requestId) return undefined;
@@ -111,15 +123,27 @@ export function useChatWorkspace({
       try {
         const data = await getWorkspace(requestId);
         if (cancelled) return;
-        if (data.sharedNotes) setSharedNotes(data.sharedNotes);
-        if (data.savedRoadmap && data.savedRoadmap.length > 0) {
-          setRoadmap(data.savedRoadmap);
-        } else {
-          setRoadmap(generateSwapRoadmap(currentStudent, otherParticipant));
-        }
+        const resolvedRoadmap =
+          data.savedRoadmap && data.savedRoadmap.length > 0
+            ? data.savedRoadmap
+            : generateSwapRoadmap(currentStudent, otherParticipant);
+
+        dispatch(
+          setWorkspaceCache({
+            requestId,
+            sharedNotes: data.sharedNotes,
+            roadmap: resolvedRoadmap,
+          })
+        );
       } catch {
         if (!cancelled) {
-          setRoadmap(generateSwapRoadmap(currentStudent, otherParticipant));
+          dispatch(
+            setWorkspaceCache({
+              requestId,
+              sharedNotes: '',
+              roadmap: generateSwapRoadmap(currentStudent, otherParticipant),
+            })
+          );
         }
       }
     }
@@ -136,11 +160,11 @@ export function useChatWorkspace({
         clearTimeout(notesSaveTimeout.current);
       }
     };
-  }, [fetchMessages, requestId, currentStudent, otherParticipant]);
+  }, [dispatch, fetchMessages, requestId, currentStudent, otherParticipant]);
 
   const handleNotesChange = useCallback(
     (newVal: string) => {
-      setSharedNotes(newVal);
+      dispatch(setSharedNotesCache({ requestId, sharedNotes: newVal }));
       setNotesSaving(true);
       if (notesSaveTimeout.current) {
         clearTimeout(notesSaveTimeout.current);
@@ -157,22 +181,24 @@ export function useChatWorkspace({
         })();
       }, 800);
     },
-    [requestId]
+    [dispatch, requestId]
   );
+
+  const roadmap = room?.roadmap ?? EMPTY_ROADMAP;
 
   const toggleRoadmapItem = useCallback(
     async (idx: number) => {
       const updated = roadmap.map((item, i) =>
         i === idx ? { ...item, completed: !item.completed } : item
       );
-      setRoadmap(updated);
+      dispatch(setRoadmapCache({ requestId, roadmap: updated }));
       try {
         await updateWorkspace(requestId, { savedRoadmap: updated });
       } catch (err) {
         console.error('Failed to sync roadmap', err);
       }
     },
-    [requestId, roadmap]
+    [dispatch, requestId, roadmap]
   );
 
   const sendChatMessage = useCallback(
@@ -235,23 +261,27 @@ export function useChatWorkspace({
         };
       }
 
-      setMessages((prev) => [...prev, optimistic]);
+      dispatch(appendOptimisticMessage({ requestId, message: optimistic }));
 
       try {
         const saved = await sendMessage(requestId, trimmed, type, metadata);
-        setMessages((prev) =>
-          prev.map((m) => (m._id === optimistic._id ? saved : m))
+        dispatch(
+          reconcileOptimisticMessage({
+            requestId,
+            optimisticId,
+            savedMessage: saved,
+          })
         );
         return true;
       } catch (err) {
-        setMessages((prev) => prev.filter((m) => m._id !== optimistic._id));
+        dispatch(rollbackOptimisticMessage({ requestId, optimisticId }));
         setError(getErrorMessage(err, 'Failed to send message'));
         return false;
       } finally {
         setSending(false);
       }
     },
-    [currentId, currentStudent, requestId, sending]
+    [currentId, currentStudent, dispatch, requestId, sending]
   );
 
   const scheduleSession = useCallback(
@@ -270,8 +300,9 @@ export function useChatWorkspace({
         });
 
         if (res.postedMessage) {
-          const posted = res.postedMessage;
-          setMessages((prev) => [...prev, posted]);
+          dispatch(
+            appendChatMessage({ requestId, message: res.postedMessage })
+          );
         } else {
           await fetchMessages();
         }
@@ -331,7 +362,7 @@ export function useChatWorkspace({
         setScheduling(false);
       }
     },
-    [fetchMessages, otherName, otherParticipant, requestId, sendChatMessage]
+    [dispatch, fetchMessages, otherName, otherParticipant, requestId, sendChatMessage]
   );
 
   const dismissNotificationBanner = useCallback(() => {
@@ -339,11 +370,11 @@ export function useChatWorkspace({
   }, []);
 
   return {
-    messages,
-    loading,
+    messages: room?.messages ?? EMPTY_MESSAGES,
+    loading: !(room?.messagesLoaded ?? false),
     error,
     sending,
-    sharedNotes,
+    sharedNotes: room?.sharedNotes ?? '',
     notesSaving,
     roadmap,
     scheduling,

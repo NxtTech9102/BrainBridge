@@ -25,7 +25,6 @@ const CATEGORY_CHIPS = [
 
 export default function BrowseStudentsView() {
   const router = useRouter();
-  const [viewMode, setViewMode] = useState<'grid' | 'speed'>('grid');
   const [speedIndex, setSpeedIndex] = useState(0);
 
   const {
@@ -38,6 +37,8 @@ export default function BrowseStudentsView() {
     setSelectedCourse,
     selectedSkill,
     setSelectedSkill,
+    viewMode,
+    setViewMode,
     loading,
     error,
     clearFilters,

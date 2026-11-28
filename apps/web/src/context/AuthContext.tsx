@@ -4,12 +4,19 @@ import {
   createContext,
   useCallback,
   useEffect,
-  useState,
+  useMemo,
   type ReactNode,
 } from 'react';
 
 import { setStoredAuthToken, useSession } from '../lib/authClient';
 import { getMyProfile } from '../services/studentService';
+import { useAppDispatch, useAppSelector } from '../store';
+import {
+  setAuthSession,
+  setProfileLoading,
+  setStudentProfile,
+} from '../store/authFlowSlice';
+import { upsertStudentCache } from '../store/studentsCacheSlice';
 import type { AuthSessionData, AuthUser, Student } from '../types';
 
 export interface AuthContextValue {
@@ -30,16 +37,23 @@ export interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const dispatch = useAppDispatch();
   const { data: session, isPending, error, refetch } = useSession();
 
+  const authState = useAppSelector((state) => state.authFlow);
   const typedSession = session as AuthSessionData | null;
   const user: AuthUser | null = typedSession?.user ?? null;
   const userId = user?.id ?? null;
-  const isAuthenticated = Boolean(user);
 
-  const [profile, setProfile] = useState<Student | null>(null);
-  const [profileLoading, setProfileLoading] = useState(false);
-  const [loadedForUserId, setLoadedForUserId] = useState<string | null>(null);
+  useEffect(() => {
+    dispatch(
+      setAuthSession({
+        session: typedSession,
+        isPending,
+        error: error ? error.message : null,
+      })
+    );
+  }, [dispatch, typedSession, isPending, error]);
 
   useEffect(() => {
     const token = typedSession?.session?.token;
@@ -66,26 +80,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [refetch]);
 
+  const setProfile = useCallback(
+    (nextProfile: Student | null) => {
+      dispatch(setStudentProfile({ profile: nextProfile, userId }));
+      if (nextProfile) {
+        dispatch(upsertStudentCache(nextProfile));
+      }
+    },
+    [dispatch, userId]
+  );
+
   const refreshProfile = useCallback(async (): Promise<Student | null> => {
     if (!userId) {
-      setProfile(null);
-      setLoadedForUserId(null);
+      dispatch(setStudentProfile({ profile: null, userId: null }));
       return null;
     }
 
-    setProfileLoading(true);
+    dispatch(setProfileLoading(true));
     try {
       const data = await getMyProfile();
-      setProfile(data);
+      dispatch(setStudentProfile({ profile: data, userId }));
+      if (data) {
+        dispatch(upsertStudentCache(data));
+      }
       return data;
     } catch {
-      setProfile(null);
+      dispatch(setStudentProfile({ profile: null, userId }));
       return null;
-    } finally {
-      setProfileLoading(false);
-      setLoadedForUserId(userId);
     }
-  }, [userId]);
+  }, [dispatch, userId]);
 
   const refreshSession = useCallback(
     async (newToken?: string | null): Promise<void> => {
@@ -105,26 +128,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async function syncProfile() {
       if (!userId) {
         if (!ignore) {
-          setProfile(null);
-          setLoadedForUserId(null);
-          setProfileLoading(false);
+          dispatch(setStudentProfile({ profile: null, userId: null }));
         }
         return;
       }
 
+      dispatch(setProfileLoading(true));
       try {
         const data = await getMyProfile();
         if (!ignore) {
-          setProfile(data);
+          dispatch(setStudentProfile({ profile: data, userId }));
+          if (data) {
+            dispatch(upsertStudentCache(data));
+          }
         }
       } catch {
         if (!ignore) {
-          setProfile(null);
-        }
-      } finally {
-        if (!ignore) {
-          setProfileLoading(false);
-          setLoadedForUserId(userId);
+          dispatch(setStudentProfile({ profile: null, userId }));
         }
       }
     }
@@ -134,31 +154,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       ignore = true;
     };
-  }, [isPending, userId]);
+  }, [dispatch, isPending, userId]);
 
-  return (
-    <AuthContext.Provider
-      value={{
-        session: typedSession,
-        user,
-        isPending,
-        error: error ?? null,
-        isAuthenticated,
-        refetch,
-        refreshSession,
-        profile,
-        setProfile,
-        profileLoading:
-          isPending ||
-          profileLoading ||
-          (Boolean(userId) && loadedForUserId !== userId),
-        hasProfile: Boolean(profile),
-        refreshProfile,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = useMemo<AuthContextValue>(() => {
+    const resolvedUser = authState.user ?? user;
+    const resolvedUserId = resolvedUser?.id ?? null;
+    return {
+      session: authState.session ?? typedSession,
+      user: resolvedUser,
+      isPending,
+      error: error ?? null,
+      isAuthenticated: Boolean(resolvedUser),
+      refetch,
+      refreshSession,
+      profile: authState.profile,
+      setProfile,
+      profileLoading:
+        isPending ||
+        authState.profileLoading ||
+        (Boolean(resolvedUserId) && authState.loadedForUserId !== resolvedUserId),
+      hasProfile: Boolean(authState.profile),
+      refreshProfile,
+    };
+  }, [
+    authState,
+    user,
+    typedSession,
+    isPending,
+    error,
+    refetch,
+    refreshSession,
+    setProfile,
+    refreshProfile,
+  ]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export default AuthContext;

@@ -15,12 +15,15 @@ import ChatModal from '../components/ChatModal';
 import ExchangeRequestCard from '../components/ExchangeRequestCard';
 import { useAuth } from '../hooks/useAuth';
 import useRequests from '../hooks/useRequests';
+import { useAppDispatch, useAppSelector } from '../store';
+import {
+  setRequestsFilter,
+  type RequestsFilter,
+} from '../store/preferencesSlice';
 import type { ExchangeRequest } from '../types';
 import { getErrorMessage } from '../utils/errors';
 
-type FilterValue = 'all' | 'pending' | 'accepted' | 'declined';
-
-const filters: { value: FilterValue; label: string }[] = [
+const filters: { value: RequestsFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'pending', label: 'Pending' },
   { value: 'accepted', label: 'Accepted' },
@@ -28,11 +31,12 @@ const filters: { value: FilterValue; label: string }[] = [
 ];
 
 export default function MyRequestsView() {
+  const dispatch = useAppDispatch();
+  const filter = useAppSelector((state) => state.preferences.requestsFilter);
   const { profile, hasProfile, profileLoading } = useAuth();
   const { requests, loading, error, acceptRequest, declineRequest } =
     useRequests({ enabled: hasProfile });
 
-  const [filter, setFilter] = useState<FilterValue>('all');
   const [actionError, setActionError] = useState('');
   const [activeChatRequest, setActiveChatRequest] =
     useState<ExchangeRequest | null>(null);
@@ -146,7 +150,7 @@ export default function MyRequestsView() {
           <button
             key={item.value}
             type="button"
-            onClick={() => setFilter(item.value)}
+            onClick={() => dispatch(setRequestsFilter(item.value))}
             className={`rounded-full px-4 py-2 text-sm font-medium transition ${
               filter === item.value
                 ? 'bg-indigo-600 text-white'

@@ -15,6 +15,8 @@ import {
   claimAccountSendOtp,
   claimAccountVerify,
 } from '../services/claimAccountService';
+import { useAppDispatch } from '../store';
+import { signOutLocal } from '../store/authFlowSlice';
 import type {
   ClaimAccountLookupResponse,
   ClaimAccountParams,
@@ -88,6 +90,7 @@ function extractToken(
 }
 
 export function useAuthActions(): UseAuthActionsResult {
+  const dispatch = useAppDispatch();
   const apiUrl = getPublicApiUrl();
 
   const saveAuthToken = useCallback((token: string | null | undefined) => {
@@ -96,8 +99,9 @@ export function useAuthActions(): UseAuthActionsResult {
 
   const signOutUser = useCallback(async () => {
     setStoredAuthToken(null);
+    dispatch(signOutLocal());
     await signOut();
-  }, []);
+  }, [dispatch]);
 
   const signInWithPassword = useCallback(
     async (email: string, password: string): Promise<AuthActionResult> => {

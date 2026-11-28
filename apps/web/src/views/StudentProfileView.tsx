@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -28,17 +28,39 @@ export interface StudentProfileViewProps {
 export default function StudentProfileView({
   studentId,
 }: StudentProfileViewProps) {
-  const { students, loading, error } = useStudents();
+  const { byId, loadStudentById, error } = useStudents({ loadList: false });
   const { sendRequest } = useRequests({ enabled: false });
   const { isAuthenticated, profile, hasProfile, profileLoading } = useAuth();
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
   const [feedback, setFeedback] = useState('');
   const [sent, setSent] = useState(false);
+  const [fetchingSingle, setFetchingSingle] = useState(false);
 
-  const student = students.find(
-    (item) => (item._id || item.id) === studentId
-  );
+  const student = byId[studentId];
+
+  useEffect(() => {
+    if (student) return;
+    let cancelled = false;
+
+    async function load() {
+      setFetchingSingle(true);
+      try {
+        await loadStudentById(studentId);
+      } finally {
+        if (!cancelled) {
+          setFetchingSingle(false);
+        }
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadStudentById, student, studentId]);
+
+  const loading = !student && fetchingSingle;
 
   const isOwnProfile =
     hasProfile &&

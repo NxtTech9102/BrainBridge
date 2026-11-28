@@ -44,10 +44,12 @@ export default defineConfig([
       'boundaries/include': ['src/**/*'],
       'boundaries/elements': [
         { type: 'app', pattern: 'src/app' },
+        { type: 'providers', pattern: 'src/providers' },
         { type: 'views', pattern: 'src/views' },
         { type: 'components', pattern: 'src/components' },
         { type: 'hooks', pattern: 'src/hooks' },
         { type: 'context', pattern: 'src/context' },
+        { type: 'store', pattern: 'src/store' },
         { type: 'services', pattern: 'src/services' },
         { type: 'lib', pattern: 'src/lib' },
         { type: 'utils', pattern: 'src/utils' },
@@ -99,7 +101,32 @@ export default defineConfig([
               allow: {
                 to: {
                   element: {
-                    type: ['app', 'views', 'components', 'context', 'types'],
+                    type: [
+                      'app',
+                      'providers',
+                      'views',
+                      'components',
+                      'context',
+                      'store',
+                      'types',
+                    ],
+                  },
+                },
+              },
+            },
+            {
+              from: { element: { type: 'providers' } },
+              allow: {
+                to: {
+                  element: {
+                    type: [
+                      'providers',
+                      'store',
+                      'context',
+                      'hooks',
+                      'utils',
+                      'types',
+                    ],
                   },
                 },
               },
@@ -113,6 +140,7 @@ export default defineConfig([
                       'components',
                       'hooks',
                       'context',
+                      'store',
                       'services',
                       'lib',
                       'utils',
@@ -140,6 +168,7 @@ export default defineConfig([
                     type: [
                       'hooks',
                       'context',
+                      'store',
                       'services',
                       'lib',
                       'utils',
@@ -154,7 +183,24 @@ export default defineConfig([
               allow: {
                 to: {
                   element: {
-                    type: ['context', 'services', 'lib', 'utils', 'types'],
+                    type: [
+                      'context',
+                      'store',
+                      'services',
+                      'lib',
+                      'utils',
+                      'types',
+                    ],
+                  },
+                },
+              },
+            },
+            {
+              from: { element: { type: 'store' } },
+              allow: {
+                to: {
+                  element: {
+                    type: ['store', 'services', 'lib', 'utils', 'types'],
                   },
                 },
               },
@@ -204,8 +250,10 @@ export default defineConfig([
           'src/utils/**/*.ts': 'CAMEL_CASE',
           'src/lib/**/*.ts': 'CAMEL_CASE',
           'src/services/**/*.ts': 'CAMEL_CASE',
+          'src/store/**/*.ts': 'CAMEL_CASE',
           'src/hooks/**/*.ts': 'CAMEL_CASE',
           'src/context/**/*.tsx': 'PASCAL_CASE',
+          'src/providers/**/*.tsx': 'PASCAL_CASE',
           'src/components/**/*.tsx': 'PASCAL_CASE',
           'src/views/**/*.tsx': 'PASCAL_CASE',
           'src/app/**/*.{ts,tsx}': 'KEBAB_CASE',
