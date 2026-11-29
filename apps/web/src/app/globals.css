@@ -14,3 +14,161 @@
   --chat-bubble-other: #1f2937;
   --chat-bubble-other-text: #f3f4f6;
 }
+
+/* ── Lenis smooth scrolling styles ── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
+}
+
+/* ── Circular Radial View Transition (Light <-> Dark Mode) ── */
+html {
+  background-color: #f9fafb;
+}
+
+html.dark {
+  background-color: #030712;
+}
+
+.theme-transition-active *,
+.theme-transition-active *::before,
+.theme-transition-active *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-transition-forward::view-transition-old(root) {
+  z-index: 1;
+}
+
+.theme-transition-forward::view-transition-new(root) {
+  z-index: 9999;
+  clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+}
+
+.theme-transition-reverse::view-transition-old(root) {
+  z-index: 9999;
+}
+
+.theme-transition-reverse::view-transition-new(root) {
+  z-index: 1;
+  clip-path: none;
+}
+
+/* ── Mosaic & Reveal Motion Layer (GPU-composited: opacity + transform only) ── */
+.mosaic-tile {
+  background-color: #f9fafb;
+  opacity: 1;
+  transition: opacity 0.48s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: opacity;
+}
+
+.dark .mosaic-tile {
+  background-color: #030712;
+}
+
+.mosaic-tile--hidden {
+  opacity: 0;
+}
+
+.split-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.is-revealed .split-char {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes mosaicTilePulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mosaic-mini-tile {
+  animation: mosaicTilePulse 1.05s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-page-fade {
+  animation: pageFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mosaic-tile,
+  .split-char,
+  .scroll-reveal,
+  .mosaic-mini-tile,
+  .animate-page-fade {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  #mosaic-preloader {
+    display: none !important;
+  }
+}

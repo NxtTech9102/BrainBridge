@@ -4,17 +4,25 @@ import {
   createContext,
   useCallback,
   useEffect,
+  useRef,
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
 
+import {
+  createThemeTransitionController,
+  type ThemeTransitionOrigin,
+} from '../utils/themeTransition';
+
 export type Theme = 'light' | 'dark';
+
+export type ThemeOrigin = ThemeTransitionOrigin;
 
 export interface ThemeContextValue {
   theme: Theme;
   isDark: boolean;
   setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: ThemeOrigin) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -57,12 +65,18 @@ function subscribeTheme(onStoreChange: () => void): () => void {
   };
 }
 
+function applyThemeToDom(next: Theme): void {
+  document.documentElement.classList.toggle('dark', next === 'dark');
+  document.documentElement.style.colorScheme = next;
+}
+
 function writeClientTheme(next: Theme): void {
   try {
     localStorage.setItem(STORAGE_KEY, next);
   } catch {
     // Continue even without storage
   }
+  applyThemeToDom(next);
   notifyThemeChange();
 }
 
@@ -72,18 +86,27 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     readClientTheme,
     () => 'light'
   );
+  const transitionControllerRef = useRef<ReturnType<
+    typeof createThemeTransitionController
+  > | null>(null);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.documentElement.style.colorScheme = theme;
+    applyThemeToDom(theme);
   }, [theme]);
 
   const setTheme = useCallback((next: Theme) => {
     writeClientTheme(next);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    writeClientTheme(readClientTheme() === 'dark' ? 'light' : 'dark');
+  const toggleTheme = useCallback((origin?: ThemeOrigin) => {
+    const current = readClientTheme();
+    const next: Theme = current === 'dark' ? 'light' : 'dark';
+    const goingDark = next === 'dark';
+
+    transitionControllerRef.current ??= createThemeTransitionController();
+    transitionControllerRef.current.run(goingDark, origin, () => {
+      writeClientTheme(next);
+    });
   }, []);
 
   return (
