@@ -2,9 +2,9 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
 
 import { useAuth } from '../hooks/useAuth';
+import MosaicMiniEmblem from './motion/MosaicMiniEmblem';
 
 export interface ProtectedRouteProps {
   children: ReactNode;
@@ -26,7 +26,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-gray-400 dark:text-gray-500">
-          <Loader2 size={32} className="animate-spin text-indigo-500" />
+          <MosaicMiniEmblem size="md" />
           <p className="text-sm">Loading…</p>
         </div>
       </div>

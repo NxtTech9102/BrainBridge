@@ -162,7 +162,7 @@ export default function SignUpView() {
                   Create your account
                 </h1>
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  Join SkillSwap Campus and start sharing skills
+                  Join BrainBridge and start sharing skills
                 </p>
               </div>
 

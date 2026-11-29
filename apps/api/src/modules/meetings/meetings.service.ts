@@ -116,11 +116,11 @@ export class MeetingsService {
     const startIso = startTimeObj.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
     const endIso = endTimeObj.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 
-    const gCalDescription = `Skill exchange session on SkillSwap Campus.\nTopic: ${topic}\nOrganizer: ${organizer.displayName} (${organizer.emailNormalized})\nAttendee: ${attendee.displayName} (${attendee.emailNormalized})\nLocation: ${spot}${meetingLinkFinal ? `\nMeeting Link: ${meetingLinkFinal}` : ''}\nSkillSwap: ${clientOrigin}/requests`;
+    const gCalDescription = `Skill exchange session on BrainBridge.\nTopic: ${topic}\nOrganizer: ${organizer.displayName} (${organizer.emailNormalized})\nAttendee: ${attendee.displayName} (${attendee.emailNormalized})\nLocation: ${spot}${meetingLinkFinal ? `\nMeeting Link: ${meetingLinkFinal}` : ''}\nBrainBridge: ${clientOrigin}/requests`;
 
     const gCalParams = new URLSearchParams({
       action: 'TEMPLATE',
-      text: `SkillSwap: ${topic} w/ ${attendee.displayName}`,
+      text: `BrainBridge: ${topic} w/ ${attendee.displayName}`,
       dates: `${startIso}/${endIso}`,
       details: gCalDescription,
       location: meetingLinkFinal || spot,

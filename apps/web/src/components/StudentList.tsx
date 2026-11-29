@@ -3,6 +3,8 @@
 import { Users } from 'lucide-react';
 
 import type { Student } from '../types';
+import { getStaggerDelay } from '../utils/motionConfig';
+import ScrollReveal from './motion/ScrollReveal';
 import StudentCard from './StudentCard';
 
 export interface StudentListProps {
@@ -34,17 +36,24 @@ export default function StudentList({
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      {students.map((student) => {
+      {students.map((student, index) => {
         const id = student._id || student.id;
 
         return (
-          <StudentCard
+          <ScrollReveal
             key={id}
-            student={student}
-            matchScore={matchScores[id]}
-            requestSent={requestedIds.some((rid) => rid === id)}
-            onSendRequest={onSendRequest}
-          />
+            delayMs={getStaggerDelay(index % 3)}
+            className="flex"
+          >
+            <div className="w-full">
+              <StudentCard
+                student={student}
+                matchScore={matchScores[id]}
+                requestSent={requestedIds.some((rid) => rid === id)}
+                onSendRequest={onSendRequest}
+              />
+            </div>
+          </ScrollReveal>
         );
       })}
     </div>

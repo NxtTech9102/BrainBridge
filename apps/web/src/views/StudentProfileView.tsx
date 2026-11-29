@@ -96,7 +96,7 @@ export default function StudentProfileView({
 
   if (loading) {
     return (
-      <div className="flex min-h-96 items-center justify-center gap-3 text-gray-500">
+      <div className="flex min-h-96 items-center justify-center gap-3 pt-28 text-gray-500">
         <LoaderCircle className="animate-spin" size={24} />
         Loading profile...
       </div>
@@ -105,7 +105,7 @@ export default function StudentProfileView({
 
   if (error) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+      <div className="mx-auto max-w-3xl px-4 pb-16 pt-32 text-center">
         <p className="text-rose-600 dark:text-rose-400">{error}</p>
         <Link href="/students" className="mt-4 inline-block text-indigo-600">
           Back to students
@@ -116,7 +116,7 @@ export default function StudentProfileView({
 
   if (!student) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+      <div className="mx-auto max-w-3xl px-4 pb-16 pt-32 text-center">
         <UserRound size={40} className="mx-auto text-gray-400" />
         <h1 className="mt-4 text-2xl font-bold text-gray-900 dark:text-white">
           Student not found
@@ -152,7 +152,7 @@ export default function StudentProfileView({
   const currentPath = `/students/${studentId}`;
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-4xl px-4 pb-10 pt-28 sm:px-6 sm:pt-32 lg:px-8">
       <Link
         href="/students"
         className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400"

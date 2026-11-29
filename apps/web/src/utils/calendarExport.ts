@@ -16,8 +16,8 @@ function formatIcsDate(date: Date): string {
  * Downloads an .ics calendar file for a study session.
  */
 export function downloadCalendarEvent({
-  title = 'SkillSwap Campus Session',
-  description = 'Peer learning exchange session on SkillSwap Campus.',
+  title = 'BrainBridge Session',
+  description = 'Peer learning exchange session on BrainBridge.',
   location = 'Campus Library (Collab Zone)',
   startTime = new Date(),
   durationMinutes = 60,
@@ -28,7 +28,7 @@ export function downloadCalendarEvent({
   const icsData = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//SkillSwap Campus//Study Session//EN',
+    'PRODID:-//BrainBridge//Study Session//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -43,7 +43,7 @@ export function downloadCalendarEvent({
     'BEGIN:VALARM',
     'TRIGGER:-PT15M',
     'ACTION:DISPLAY',
-    'DESCRIPTION:Reminder: SkillSwap session starting in 15 minutes',
+    'DESCRIPTION:Reminder: BrainBridge session starting in 15 minutes',
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -55,7 +55,7 @@ export function downloadCalendarEvent({
   link.href = url;
   link.setAttribute(
     'download',
-    `skillswap-${start.toISOString().slice(0, 10)}.ics`
+    `brainbridge-${start.toISOString().slice(0, 10)}.ics`
   );
   document.body.appendChild(link);
   link.click();
@@ -67,7 +67,7 @@ export function downloadCalendarEvent({
  * Generates a direct Google Calendar web intent URL.
  */
 export function generateGoogleCalendarUrl({
-  title = 'SkillSwap Campus Session',
+  title = 'BrainBridge Session',
   description = '',
   location = '',
   meetingLink = '',

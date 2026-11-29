@@ -47,8 +47,8 @@ async function bootstrap() {
   // OpenAPI documentation
   if (config.NODE_ENV !== 'production') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('SkillSwap Campus API')
-      .setDescription('SkillSwap Campus REST API specification (NestJS & Neon PostgreSQL)')
+      .setTitle('BrainBridge API')
+      .setDescription('BrainBridge Peer-to-Peer Skill Exchange REST API (NestJS & Neon PostgreSQL)')
       .setVersion('1.0')
       .addTag('Auth', 'Authentication & OTP verification')
       .addTag('Institutions', 'Institution onboarding & domain verification')
@@ -66,7 +66,7 @@ async function bootstrap() {
   }
 
   await app.listen(config.PORT);
-  logger.log(`SkillSwap Campus API listening on port ${config.PORT} (Base path: /api)`);
+  logger.log(`BrainBridge API listening on port ${config.PORT} (Base path: /api)`);
 }
 
 bootstrap().catch((err) => {

@@ -237,6 +237,7 @@ export default function ChatModal({
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
       style={{
         backgroundColor: 'rgba(0,0,0,0.65)',
@@ -392,7 +393,10 @@ export default function ChatModal({
               </div>
             )}
 
-            <div className="flex-1 space-y-1 overflow-y-auto px-4 py-3">
+            <div
+              data-lenis-prevent
+              className="flex-1 space-y-1 overflow-y-auto px-4 py-3"
+            >
               {loading ? (
                 <div className="flex h-full items-center justify-center gap-2 text-gray-400">
                   <LoaderCircle size={22} className="animate-spin" />

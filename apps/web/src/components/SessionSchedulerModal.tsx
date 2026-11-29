@@ -107,6 +107,7 @@ export default function SessionSchedulerModal({
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
       style={{
         backgroundColor: 'rgba(0,0,0,0.65)',
@@ -142,6 +143,7 @@ export default function SessionSchedulerModal({
         </div>
 
         <form
+          data-lenis-prevent
           onSubmit={handleSubmit}
           className="max-h-[80vh] space-y-4 overflow-y-auto p-6"
         >

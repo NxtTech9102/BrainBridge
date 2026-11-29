@@ -202,8 +202,14 @@ export default function SocialAuthButtons({
       )}
 
       {showSetupGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-gray-800 dark:bg-gray-900">
+        <div
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+        >
+          <div
+            data-lenis-prevent
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-gray-800 dark:bg-gray-900"
+          >
             <div className="flex items-center justify-between border-b border-gray-100 pb-4 dark:border-gray-800">
               <h3 className="text-base font-bold text-gray-900 dark:text-white">
                 How to Enable Social Login &amp; Production Deploy

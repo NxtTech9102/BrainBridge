@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LayoutGrid, LoaderCircle, Users, Zap } from 'lucide-react';
+import { LayoutGrid, Users, Zap } from 'lucide-react';
 
 import FilterPanel from '../components/FilterPanel';
+import MosaicMiniEmblem from '../components/motion/MosaicMiniEmblem';
 import SearchBar from '../components/SearchBar';
 import SpeedMatchCard from '../components/SpeedMatchCard';
 import StudentList from '../components/StudentList';
@@ -94,7 +95,7 @@ export default function BrowseStudentsView() {
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 pb-10 pt-28 sm:px-6 sm:pt-32 lg:px-8">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-semibold text-indigo-600 dark:text-indigo-400">
@@ -200,7 +201,7 @@ export default function BrowseStudentsView() {
 
       {loading ? (
         <div className="flex items-center justify-center gap-3 py-20 text-gray-500">
-          <LoaderCircle size={26} className="animate-spin" />
+          <MosaicMiniEmblem size="sm" />
           Loading students…
         </div>
       ) : error ? (

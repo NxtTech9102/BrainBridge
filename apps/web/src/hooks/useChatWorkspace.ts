@@ -313,8 +313,8 @@ export function useChatWorkspace({
         const gCalUrl =
           res.googleCalendarUrl ??
           generateGoogleCalendarUrl({
-            title: `SkillSwap: ${sessionData.topic} w/ ${otherName}`,
-            description: `Skill exchange session on SkillSwap Campus.\nTopic: ${sessionData.topic}\nWith: ${otherName}`,
+            title: `BrainBridge: ${sessionData.topic} w/ ${otherName}`,
+            description: `Skill exchange session on BrainBridge.\nTopic: ${sessionData.topic}\nWith: ${otherName}`,
             location: resolvedMeetingLink || sessionData.spot,
             meetingLink: resolvedMeetingLink || undefined,
             startTime: sessionData.startTime,
@@ -344,8 +344,8 @@ export function useChatWorkspace({
         })} (${sessionData.durationMinutes} mins) — "${sessionData.topic}"`;
 
         const fallbackGCal = generateGoogleCalendarUrl({
-          title: `SkillSwap: ${sessionData.topic} w/ ${otherName}`,
-          description: `Skill exchange session on SkillSwap Campus.\nTopic: ${sessionData.topic}\nWith: ${otherName}`,
+          title: `BrainBridge: ${sessionData.topic} w/ ${otherName}`,
+          description: `Skill exchange session on BrainBridge.\nTopic: ${sessionData.topic}\nWith: ${otherName}`,
           location: sessionData.customMeetingLink || sessionData.spot,
           meetingLink: sessionData.customMeetingLink || undefined,
           startTime: sessionData.startTime,

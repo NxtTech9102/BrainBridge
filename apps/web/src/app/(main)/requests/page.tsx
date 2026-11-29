@@ -4,7 +4,7 @@ import ProtectedRoute from '../../../components/ProtectedRoute';
 import MyRequestsView from '../../../views/MyRequestsView';
 
 export const metadata: Metadata = {
-  title: 'My Exchange Requests | SkillSwap Campus',
+  title: 'My Exchange Requests | BrainBridge',
   robots: { index: false, follow: false },
 };
 

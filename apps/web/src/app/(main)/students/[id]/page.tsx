@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import StudentProfileView from '../../../../views/StudentProfileView';
 
 export const metadata: Metadata = {
-  title: 'Student Profile | SkillSwap Campus',
+  title: 'Student Profile | BrainBridge',
 };
 
 export default async function StudentProfilePage({

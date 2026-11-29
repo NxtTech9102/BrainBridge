@@ -66,7 +66,7 @@ export default function MyRequestsView() {
 
   if (profileLoading) {
     return (
-      <div className="flex min-h-96 items-center justify-center gap-3 text-gray-500">
+      <div className="flex min-h-96 items-center justify-center gap-3 pt-28 text-gray-500">
         <LoaderCircle size={24} className="animate-spin" />
         Loading...
       </div>
@@ -75,7 +75,7 @@ export default function MyRequestsView() {
 
   if (!hasProfile) {
     return (
-      <section className="mx-auto max-w-xl px-4 py-16 text-center">
+      <section className="mx-auto max-w-xl px-4 pb-16 pt-32 text-center">
         <div className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
           <UserPlus size={26} />
         </div>
@@ -97,7 +97,7 @@ export default function MyRequestsView() {
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 pb-10 pt-28 sm:px-6 sm:pt-32 lg:px-8">
       <div className="mb-8">
         <p className="font-semibold text-indigo-600 dark:text-indigo-400">
           YOUR CONNECTIONS

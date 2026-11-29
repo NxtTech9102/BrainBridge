@@ -121,13 +121,13 @@ function EditProfileForm({
   }
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 sm:pt-32 lg:px-8">
       <div className="mb-8">
         {isNew ? (
           <>
             <p className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
               <Sparkles size={14} />
-              {isWelcome ? 'Welcome to SkillSwap' : 'One last step'}
+              {isWelcome ? 'Welcome to BrainBridge' : 'One last step'}
             </p>
             <h1 className="mt-3 text-3xl font-bold text-gray-900 dark:text-white">
               Create your student profile
@@ -323,7 +323,7 @@ export default function EditProfileView() {
 
   if (profileLoading) {
     return (
-      <div className="flex min-h-96 items-center justify-center gap-3 text-gray-500">
+      <div className="flex min-h-96 items-center justify-center gap-3 pt-28 text-gray-500">
         <Loader2 className="animate-spin" size={24} />
         Loading your profile...
       </div>

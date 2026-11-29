@@ -104,7 +104,7 @@ export class MailService {
     return [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//SkillSwap Campus//Study Session Meeting//EN',
+      'PRODID:-//BrainBridge//Study Session Meeting//EN',
       'CALSCALE:GREGORIAN',
       'METHOD:REQUEST',
       'BEGIN:VEVENT',
@@ -115,14 +115,14 @@ export class MailService {
       `SUMMARY:${params.title.replace(/,/g, '\\,')}`,
       `DESCRIPTION:${params.description.replace(/\n/g, '\\n')}`,
       `LOCATION:${params.location.replace(/,/g, '\\,')}`,
-      `ORGANIZER;CN=${params.organizerName || 'SkillSwap Member'}:mailto:${params.organizerEmail || 'noreply@skillswap.campus'}`,
+      `ORGANIZER;CN=${params.organizerName || 'BrainBridge Member'}:mailto:${params.organizerEmail || 'noreply@skillswap.campus'}`,
       `ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=${params.attendeeName || 'Member'}:mailto:${params.attendeeEmail}`,
       'STATUS:CONFIRMED',
       'SEQUENCE:0',
       'BEGIN:VALARM',
       'TRIGGER:-PT15M',
       'ACTION:DISPLAY',
-      'DESCRIPTION:SkillSwap Study Session starts in 15 minutes',
+      'DESCRIPTION:BrainBridge Study Session starts in 15 minutes',
       'END:VALARM',
       'END:VEVENT',
       'END:VCALENDAR',
@@ -155,11 +155,11 @@ export class MailService {
 
     const gCalDescription = `Skill exchange session between ${params.senderName} and ${params.recipientName}.\nTopic: ${params.topic}\nLocation: ${params.spot || 'Virtual Study Room'}${
       effectiveMeetingLink ? `\nMeeting Link: ${effectiveMeetingLink}` : ''
-    }\nSkillSwap: ${clientOrigin}/requests`;
+    }\nBrainBridge: ${clientOrigin}/requests`;
 
     const gCalParams = new URLSearchParams({
       action: 'TEMPLATE',
-      text: `SkillSwap: ${params.topic} w/ ${params.senderName}`,
+      text: `BrainBridge: ${params.topic} w/ ${params.senderName}`,
       dates: `${startIso}/${endIso}`,
       details: gCalDescription,
       location: effectiveMeetingLink || params.spot || 'Online Video Room',
@@ -173,7 +173,7 @@ export class MailService {
 
     const icsData = this.generateIcsContent({
       uid,
-      title: `SkillSwap: ${params.topic} w/ ${params.senderName}`,
+      title: `BrainBridge: ${params.topic} w/ ${params.senderName}`,
       description: `Skill exchange session between ${params.senderName} and ${params.recipientName}.\nTopic: ${params.topic}\nLocation: ${params.spot || 'Virtual Study Room'}${effectiveMeetingLink ? `\nMeeting Link: ${effectiveMeetingLink}` : ''}`,
       location: params.spot || 'Online Video Room',
       startTime: dateObj,
@@ -184,7 +184,7 @@ export class MailService {
       attendeeName: params.recipientName,
     });
 
-    const emailSubject = `SkillSwap Campus: Study Session with ${params.senderName} (${params.topic})`;
+    const emailSubject = `BrainBridge: Study Session with ${params.senderName} (${params.topic})`;
 
     const htmlBody = `
 <!DOCTYPE html>
@@ -218,14 +218,14 @@ export class MailService {
 <body>
   <div class="container">
     <div class="header">
-      <h1>SkillSwap Campus</h1>
+      <h1>BrainBridge</h1>
       <p>Peer-to-Peer Study & Skill Exchange</p>
     </div>
     <div class="content">
       <span class="badge">Study Session Scheduled</span>
       <h2 class="title">${params.senderName} scheduled a study session with you!</h2>
       <p style="font-size: 14px; color: #4b5563; margin-top: 0; line-height: 1.6;">
-        You have a scheduled skill exchange meeting on SkillSwap Campus. Details:
+        You have a scheduled skill exchange meeting on BrainBridge. Details:
       </p>
 
       <div class="card">
@@ -235,7 +235,7 @@ export class MailService {
         </div>
         <div class="item">
           <span class="label">👤 Partner:</span>
-          <span class="val">${params.senderName} (${params.senderEmail || 'SkillSwap Member'})</span>
+          <span class="val">${params.senderName} (${params.senderEmail || 'BrainBridge Member'})</span>
         </div>
         <div class="item">
           <span class="label">📅 Date & Time:</span>
@@ -266,7 +266,7 @@ export class MailService {
             ? `<a href="${effectiveMeetingLink}" target="_blank" class="btn-secondary">📹 Join Video Meeting</a>`
             : ''
         }
-        <a href="${clientOrigin}/requests" target="_blank" class="btn-primary">💬 Open SkillSwap</a>
+        <a href="${clientOrigin}/requests" target="_blank" class="btn-primary">💬 Open BrainBridge</a>
       </div>
 
       <div class="note">
@@ -274,7 +274,7 @@ export class MailService {
       </div>
     </div>
     <div class="footer">
-      Sent with ❤️ by SkillSwap Campus · Empowering students to learn and teach together.
+      Sent with ❤️ by BrainBridge · Empowering students to learn and teach together.
     </div>
   </div>
 </body>
@@ -284,13 +284,13 @@ export class MailService {
     const systemSender = process.env.SMTP_USER || process.env.SMTP_FROM || 'noreply@skillswap.campus';
 
     const mailOptions = {
-      from: `"SkillSwap Campus" <${systemSender}>`,
+      from: `"BrainBridge" <${systemSender}>`,
       to: params.to,
       cc: params.senderEmail && params.senderEmail !== params.to ? params.senderEmail : undefined,
       replyTo: params.senderEmail ? `"${params.senderName}" <${params.senderEmail}>` : systemSender,
       subject: emailSubject,
       html: htmlBody,
-      text: `SkillSwap Campus Session Scheduled!\n\nTopic: ${params.topic}\nWith: ${params.senderName}\nWhen: ${formattedDate} at ${formattedTime} (${params.durationMinutes || 45} mins)\nLocation: ${params.spot}\n${effectiveMeetingLink ? `Meeting Link: ${effectiveMeetingLink}\n` : ''}`,
+      text: `BrainBridge Session Scheduled!\n\nTopic: ${params.topic}\nWith: ${params.senderName}\nWhen: ${formattedDate} at ${formattedTime} (${params.durationMinutes || 45} mins)\nLocation: ${params.spot}\n${effectiveMeetingLink ? `Meeting Link: ${effectiveMeetingLink}\n` : ''}`,
       icalEvent: {
         filename: 'invite.ics',
         method: 'REQUEST',
@@ -327,18 +327,18 @@ export class MailService {
 
     const badgeText = isLogin ? 'SIGN-IN CODE' : isReset ? 'RESET CODE' : 'EMAIL VERIFICATION';
     const heading = isLogin
-      ? 'Your SkillSwap Sign-In Code'
+      ? 'Your BrainBridge Sign-In Code'
       : isReset
-      ? 'Reset Your SkillSwap Password'
-      : 'Verify Your SkillSwap Campus Email';
+      ? 'Reset Your BrainBridge Password'
+      : 'Verify Your BrainBridge Email';
 
     const subtitle = isLogin
-      ? 'Use the 6-digit code below to securely sign in to your SkillSwap Campus account.'
+      ? 'Use the 6-digit code below to securely sign in to your BrainBridge account.'
       : isReset
-      ? 'Use the 6-digit code below to reset your SkillSwap Campus account password.'
-      : 'Welcome to SkillSwap Campus! Use the 6-digit code below to verify your email address and activate your account.';
+      ? 'Use the 6-digit code below to reset your BrainBridge account password.'
+      : 'Welcome to BrainBridge! Use the 6-digit code below to verify your email address and activate your account.';
 
-    const subject = `[SkillSwap Campus] ${params.otp} is your verification code`;
+    const subject = `[BrainBridge] ${params.otp} is your verification code`;
 
     const html = `
 <!DOCTYPE html>
@@ -367,7 +367,7 @@ export class MailService {
   <div class="wrapper">
     <div class="header">
       <div class="badge">${badgeText}</div>
-      <h1>🎓 SkillSwap Campus</h1>
+      <h1>🎓 BrainBridge</h1>
     </div>
     <div class="content">
       <h2 style="margin: 0 0 12px; font-size: 18px; color: #0f172a;">${heading}</h2>
@@ -383,12 +383,12 @@ export class MailService {
       </p>
 
       <div class="security-notice">
-        <p><strong>Security Reminder:</strong> Never share this code with anyone. SkillSwap Campus staff will never ask for your verification code.</p>
+        <p><strong>Security Reminder:</strong> Never share this code with anyone. BrainBridge staff will never ask for your verification code.</p>
       </div>
     </div>
     <div class="footer">
-      Sent with ❤️ by SkillSwap Campus · Learn & Share Skills with Classmates<br>
-      © ${new Date().getFullYear()} SkillSwap Campus
+      Sent with ❤️ by BrainBridge · Learn & Share Skills with Classmates<br>
+      © ${new Date().getFullYear()} BrainBridge
     </div>
   </div>
 </body>
@@ -398,11 +398,11 @@ export class MailService {
     const systemSender = process.env.SMTP_USER || process.env.SMTP_FROM || 'noreply@skillswap.campus';
 
     const mailOptions = {
-      from: `"SkillSwap Campus" <${systemSender}>`,
+      from: `"BrainBridge" <${systemSender}>`,
       to: params.email,
       subject,
       html,
-      text: `SkillSwap Campus: ${heading}\n\nYour 6-digit verification code is: ${params.otp}\n\nThis code is valid for 5 minutes.`,
+      text: `BrainBridge: ${heading}\n\nYour 6-digit verification code is: ${params.otp}\n\nThis code is valid for 5 minutes.`,
     };
 
     const info = await transporter.sendMail(mailOptions);
@@ -426,7 +426,7 @@ export class MailService {
   async sendAdminInviteEmail(params: AdminInviteEmailParams) {
     const transporter = await this.getTransporter();
     const heading = 'Administrator Invitation';
-    const subject = `[SkillSwap Campus] Administrator Invitation for ${params.institutionName}`;
+    const subject = `[BrainBridge] Administrator Invitation for ${params.institutionName}`;
 
     const html = `
 <!DOCTYPE html>
@@ -455,12 +455,12 @@ export class MailService {
   <div class="wrapper">
     <div class="header">
       <div class="badge">ADMIN ONBOARDING</div>
-      <h1>🎓 SkillSwap Campus</h1>
+      <h1>🎓 BrainBridge</h1>
     </div>
     <div class="content">
       <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a;">Claim Your Institution Tenant</h2>
       <p class="greeting">
-        You have been designated as the primary administrator for <strong>${params.institutionName}</strong> on SkillSwap Campus.
+        You have been designated as the primary administrator for <strong>${params.institutionName}</strong> on BrainBridge.
       </p>
       <p class="greeting">
         Click the link below to set up your administrator credentials, claim your institution tenant, and begin the onboarding setup.
@@ -476,8 +476,8 @@ export class MailService {
       </div>
     </div>
     <div class="footer">
-      Sent by SkillSwap Campus Platform Operations<br>
-      © ${new Date().getFullYear()} SkillSwap Campus
+      Sent by BrainBridge Platform Operations<br>
+      © ${new Date().getFullYear()} BrainBridge
     </div>
   </div>
 </body>
@@ -487,11 +487,11 @@ export class MailService {
     const systemSender = process.env.SMTP_USER || process.env.SMTP_FROM || 'noreply@skillswap.campus';
 
     const mailOptions = {
-      from: `"SkillSwap Campus" <${systemSender}>`,
+      from: `"BrainBridge" <${systemSender}>`,
       to: params.to,
       subject,
       html,
-      text: `SkillSwap Campus: ${heading}\n\nYou have been invited as the administrator for ${params.institutionName}.\n\nAccept your invitation and claim your tenant here:\n${params.inviteUrl}\n\nThis single-use link expires in 48 hours.`,
+      text: `BrainBridge: ${heading}\n\nYou have been invited as the administrator for ${params.institutionName}.\n\nAccept your invitation and claim your tenant here:\n${params.inviteUrl}\n\nThis single-use link expires in 48 hours.`,
     };
 
     const info = await transporter.sendMail(mailOptions);

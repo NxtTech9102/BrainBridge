@@ -5,7 +5,7 @@ import ProtectedRoute from '../../../components/ProtectedRoute';
 import EditProfileView from '../../../views/EditProfileView';
 
 export const metadata: Metadata = {
-  title: 'My Profile | SkillSwap Campus',
+  title: 'My Profile | BrainBridge',
   robots: { index: false, follow: false },
 };
 

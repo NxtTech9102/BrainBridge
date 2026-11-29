@@ -1,4 +1,4 @@
-export const APP_NAME = 'SkillSwap Campus';
+export const APP_NAME = 'BrainBridge';
 
 export const API_ENDPOINTS = {
   STUDENTS: '/students',

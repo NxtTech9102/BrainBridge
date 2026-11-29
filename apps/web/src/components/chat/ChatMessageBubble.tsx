@@ -94,8 +94,8 @@ export default function ChatMessageBubble({
             href={
               googleCalendarUrl ??
               generateGoogleCalendarUrl({
-                title: `SkillSwap: ${topic} w/ ${otherName}`,
-                description: `Skill exchange session on SkillSwap Campus.\nTopic: ${topic}\nLocation: ${spot}`,
+                title: `BrainBridge: ${topic} w/ ${otherName}`,
+                description: `Skill exchange session on BrainBridge.\nTopic: ${topic}\nLocation: ${spot}`,
                 location: meetingLink ?? spot,
                 meetingLink,
                 startTime: dateObj,
@@ -129,7 +129,7 @@ export default function ChatMessageBubble({
             type="button"
             onClick={() =>
               downloadCalendarEvent({
-                title: `SkillSwap: ${topic} w/ ${otherName}`,
+                title: `BrainBridge: ${topic} w/ ${otherName}`,
                 location: meetingLink ?? spot,
                 startTime: dateObj,
                 durationMinutes: durationMinutes || 45,
