@@ -1,40 +1,104 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { GraduationCap } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
+import AuthSplitShell, { AuthSuccessCard } from '../components/AuthSplitShell';
 import CollegeClaimForm from '../components/CollegeClaimForm';
+import ScrollReveal from '../components/motion/ScrollReveal';
+import SplitTextReveal from '../components/motion/SplitTextReveal';
+import { buildAuthHref, getSafeRedirectPath } from '../lib/redirects';
 
-export default function ClaimAccountView() {
+export interface ClaimAccountViewProps {
+  initialRedirect?: string;
+}
+
+export default function ClaimAccountView({
+  initialRedirect,
+}: ClaimAccountViewProps) {
+  const router = useRouter();
+  const rawRedirect = initialRedirect ?? null;
+  const redirectTo = getSafeRedirectPath(
+    rawRedirect,
+    '/profile?welcome=verified'
+  );
+  const signInHref = buildAuthHref('/sign-in', rawRedirect);
+  const signUpHref = buildAuthHref('/sign-up', rawRedirect);
+
+  const [claimSuccess, setClaimSuccess] = useState(false);
+  const redirectTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
+
+  function handleClaimSuccess() {
+    setClaimSuccess(true);
+    redirectTimerRef.current = window.setTimeout(() => {
+      router.replace(redirectTo);
+    }, 500);
+  }
+
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-lg dark:border-gray-800 dark:bg-gray-900">
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/25">
-              <GraduationCap size={28} />
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Activate College Account
-            </h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Verify your College Student ID against the campus whitelist
-            </p>
-          </div>
-
-          <CollegeClaimForm />
-
-          <div className="mt-6 border-t border-gray-100 pt-4 text-center text-sm text-gray-500 dark:border-gray-800 dark:text-gray-400">
-            Already verified your account?{' '}
-            <Link
-              href="/sign-in"
-              className="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+    <AuthSplitShell alternateHref={signInHref} alternateLabel="Sign In">
+      {claimSuccess ? (
+        <AuthSuccessCard
+          title="Campus ID Verified"
+          subtitle="Your college enrollment is confirmed. Redirecting…"
+        />
+      ) : (
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <SplitTextReveal
+              as="h1"
+              mode="intro"
+              maxDelayMs={240}
+              ariaLabel="Activate Campus Account"
+              className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white"
             >
-              Sign in
-            </Link>
+              Activate Campus Account
+            </SplitTextReveal>
+            <ScrollReveal mode="intro" delayMs={70}>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Verify your College Student ID against your campus roster.
+              </p>
+            </ScrollReveal>
           </div>
+
+          <ScrollReveal mode="intro" delayMs={120}>
+            <div className="space-y-4">
+              <CollegeClaimForm
+                redirectTo={redirectTo}
+                onSuccess={handleClaimSuccess}
+              />
+
+              <div className="border-t border-gray-200/80 pt-3 text-center text-xs sm:text-sm dark:border-gray-800">
+                <p className="text-gray-500 dark:text-gray-400">
+                  Already verified?{' '}
+                  <Link
+                    href={signInHref}
+                    className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    Sign in
+                  </Link>
+                  {' · '}
+                  <Link
+                    href={signUpHref}
+                    className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    Create account
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </ScrollReveal>
         </div>
-      </div>
-    </div>
+      )}
+    </AuthSplitShell>
   );
 }

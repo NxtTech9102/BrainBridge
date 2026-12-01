@@ -13,3 +13,19 @@ export function getSafeRedirectPath(
   }
   return trimmed;
 }
+
+/**
+ * Builds an internal auth route href while preserving a validated ?redirect=
+ * target across sign-in, sign-up, and college-claim navigation.
+ */
+export function buildAuthHref(
+  authPath: '/sign-in' | '/sign-up' | '/claim-account',
+  redirectCandidate: string | null | undefined,
+  fallback = '/'
+): string {
+  const safeRedirect = getSafeRedirectPath(redirectCandidate, fallback);
+  if (safeRedirect === fallback) {
+    return authPath;
+  }
+  return `${authPath}?redirect=${encodeURIComponent(safeRedirect)}`;
+}

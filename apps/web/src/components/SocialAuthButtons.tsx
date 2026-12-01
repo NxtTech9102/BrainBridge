@@ -159,7 +159,7 @@ export default function SocialAuthButtons({
   const backendEnvSnippet = `WEB_BASE_URL=${clientOrigin}\nBETTER_AUTH_URL=https://your-backend-server.onrender.com\nGOOGLE_CLIENT_ID=your-google-client-id\nGOOGLE_CLIENT_SECRET=your-google-client-secret`;
 
   return (
-    <div className="w-full space-y-3">
+    <div className="w-full space-y-2.5">
       {missingProviderNotice && (
         <div
           role="alert"
@@ -344,7 +344,7 @@ export default function SocialAuthButtons({
           id="social-signin-google"
           disabled={Boolean(loadingProvider)}
           onClick={() => void handleSocialSignIn('google')}
-          className="group relative flex h-11 items-center justify-center gap-2.5 rounded-xl border border-gray-300 bg-white px-4 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-400 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+          className="group relative flex h-10 items-center justify-center gap-2.5 rounded-xl border border-gray-300 bg-white px-4 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-400 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
           title="Sign in with Google"
         >
           {loadingProvider === 'google' ? (
@@ -380,7 +380,7 @@ export default function SocialAuthButtons({
           id="social-signin-facebook"
           disabled={Boolean(loadingProvider)}
           onClick={() => void handleSocialSignIn('facebook')}
-          className="group relative flex h-11 items-center justify-center gap-2.5 rounded-xl border border-gray-300 bg-white px-4 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-400 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+          className="group relative flex h-10 items-center justify-center gap-2.5 rounded-xl border border-gray-300 bg-white px-4 text-xs font-semibold text-gray-700 shadow-sm transition hover:border-gray-400 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
           title="Sign in with Facebook"
         >
           {loadingProvider === 'facebook' ? (
@@ -397,9 +397,9 @@ export default function SocialAuthButtons({
         </button>
       </div>
 
-      <div className="relative my-4 flex items-center justify-center">
+      <div className="relative my-2.5 flex items-center justify-center">
         <div className="w-full border-t border-gray-200 dark:border-gray-800" />
-        <span className="absolute bg-white px-3 text-xs uppercase tracking-wider text-gray-400 dark:bg-gray-900 dark:text-gray-500">
+        <span className="absolute bg-gray-50 px-3 text-xs uppercase tracking-wider text-gray-400 dark:bg-gray-950 dark:text-gray-500">
           Or continue with
         </span>
       </div>

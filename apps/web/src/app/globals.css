@@ -157,12 +157,27 @@ html.dark {
   animation: pageFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes authRedirectFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-auth-progress {
+  transform-origin: left center;
+  animation: authRedirectFill 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mosaic-tile,
   .split-char,
   .scroll-reveal,
   .mosaic-mini-tile,
-  .animate-page-fade {
+  .animate-page-fade,
+  .animate-auth-progress {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

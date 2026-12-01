@@ -21,9 +21,15 @@ import OtpVerificationCard from './OtpVerificationCard';
 
 export interface CollegeClaimFormProps {
   onCancel?: () => void;
+  redirectTo?: string;
+  onSuccess?: () => void;
 }
 
-export default function CollegeClaimForm({ onCancel }: CollegeClaimFormProps) {
+export default function CollegeClaimForm({
+  onCancel,
+  redirectTo = '/profile?welcome=verified',
+  onSuccess,
+}: CollegeClaimFormProps) {
   const router = useRouter();
   const { refreshSession } = useAuth();
   const {
@@ -104,7 +110,11 @@ export default function CollegeClaimForm({ onCancel }: CollegeClaimFormProps) {
         saveAuthToken(result.token);
       }
       await refreshSession(result.token);
-      router.replace('/profile?welcome=verified');
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        router.replace(redirectTo);
+      }
     } catch (err) {
       setOtpError(
         getErrorMessage(
@@ -168,23 +178,22 @@ export default function CollegeClaimForm({ onCancel }: CollegeClaimFormProps) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs text-indigo-900 dark:border-indigo-900/40 dark:bg-indigo-950/40 dark:text-indigo-200">
+    <div className="space-y-3">
+      <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-xs text-indigo-900 dark:border-indigo-900/40 dark:bg-indigo-950/40 dark:text-indigo-200">
         <div className="flex items-center gap-2 font-semibold text-indigo-700 dark:text-indigo-300">
-          <ShieldCheck size={16} />
-          <span>College Whitelist &amp; Anti-Impersonation</span>
+          <ShieldCheck size={15} />
+          <span>College Whitelist Verification</span>
         </div>
-        <p className="mt-1 text-indigo-800/80 dark:text-indigo-300/80">
-          Your account is validated directly against your university
-          administration&apos;s enrolled student roster. Only verified students
-          receive the official campus badge.
+        <p className="mt-0.5 text-indigo-800/80 dark:text-indigo-300/80">
+          Validated directly against your institution&apos;s enrolled student
+          roster.
         </p>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
         >
           <AlertCircle size={16} className="mt-0.5 shrink-0" />
           <span>{error}</span>
@@ -193,20 +202,20 @@ export default function CollegeClaimForm({ onCancel }: CollegeClaimFormProps) {
 
       <form
         onSubmit={(e) => void handleLookup(e)}
-        className="space-y-4"
+        className="space-y-3"
         noValidate
       >
         <div>
           <label
             htmlFor="claim-institution-slug"
-            className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+            className="mb-1 block text-xs font-semibold tracking-wide text-gray-800 dark:text-gray-200"
           >
             College / Campus Identifier
           </label>
           <div className="relative">
             <Building2
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
               aria-hidden="true"
             />
             <input
@@ -217,26 +226,22 @@ export default function CollegeClaimForm({ onCancel }: CollegeClaimFormProps) {
               onChange={handleChange}
               required
               placeholder="e.g. apex-tech"
-              className="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-9 pr-4 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-indigo-400"
+              className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500 dark:focus:border-indigo-400"
             />
           </div>
-          <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
-            The unique code for your college (e.g.{' '}
-            <code className="font-mono">apex-tech</code>).
-          </p>
         </div>
 
         <div>
           <label
             htmlFor="claim-student-id"
-            className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+            className="mb-1 block text-xs font-semibold tracking-wide text-gray-800 dark:text-gray-200"
           >
             College Roll No / Student ID
           </label>
           <div className="relative">
             <BadgeCheck
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
               aria-hidden="true"
             />
             <input
@@ -247,25 +252,22 @@ export default function CollegeClaimForm({ onCancel }: CollegeClaimFormProps) {
               onChange={handleChange}
               required
               placeholder="e.g. CS-2024-042 or 21BCE1042"
-              className="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-9 pr-4 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-indigo-400"
+              className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500 dark:focus:border-indigo-400"
             />
           </div>
-          <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
-            The exact Roll Number printed on your student ID card or portal.
-          </p>
         </div>
 
         <div>
           <label
             htmlFor="claim-email"
-            className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+            className="mb-1 block text-xs font-semibold tracking-wide text-gray-800 dark:text-gray-200"
           >
             Official Registered Email
           </label>
           <div className="relative">
             <Mail
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
               aria-hidden="true"
             />
             <input
@@ -277,13 +279,9 @@ export default function CollegeClaimForm({ onCancel }: CollegeClaimFormProps) {
               autoComplete="email"
               required
               placeholder="e.g. alex@apex.edu"
-              className="w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-9 pr-4 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500 dark:focus:border-indigo-400"
+              className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-10 pr-4 text-sm text-gray-900 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder-gray-500 dark:focus:border-indigo-400"
             />
           </div>
-          <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
-            Must match the email registered on your college administration
-            record.
-          </p>
         </div>
 
         <button
